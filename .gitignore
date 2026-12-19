@@ -1,0 +1,32 @@
+.idea/
+.vscode/
+.DS_Store
+node_modules/
+dist/
+.npm-tmp/
+backend/queue
+coverage.out
+*.log
+
+# Локальные настройки, доступы и данные
+.env
+.env.*
+!.env.example
+.local/
+kubeconfig*
+.kube/
+*.pem
+*.key
+*.kubeconfig
+*.secret.yaml
+*.secret.yml
+*.dump
+*.agekey
+
+# Состояние Terraform и локальные значения
+.terraform/
+*.tfstate*
+*.tfvars
+*.tfvars.json
+*.tfplan
+crash.log
