@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker-bad-config
+  namespace: lab
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: queue
+      component: worker-bad-config
+  template:
+    metadata:
+      labels:
+        app: queue
+        component: worker-bad-config
+        instance: lab
+    spec:
+      containers:
+        - name: worker
+          image: queue-backend:kind-20261220-1
+          imagePullPolicy: IfNotPresent
+          args: ["worker"]
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: queue-db
+                  key: DATABASE_URL
+            - name: WORKER_INTERVAL
+              value: "5s"
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi

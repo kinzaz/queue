@@ -1,0 +1,41 @@
+api:
+  replicas: 2
+  image: queue-backend:kind-20261222-1
+  resources:
+    requests:
+      cpu: 25m
+      memory: 32Mi
+    limits:
+      cpu: 250m
+      memory: 128Mi
+worker:
+  replicas: 2
+  image: queue-backend:kind-20261220-1
+  interval: "5s"
+  resources:
+    requests:
+      cpu: 25m
+      memory: 32Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+web:
+  replicas: 1
+  image: queue-web:kind-20261220-1
+  resources:
+    requests:
+      cpu: 10m
+      memory: 16Mi
+    limits:
+      cpu: 100m
+      memory: 64Mi
+  extraPodLabels: {}
+
+database:
+  existingSecret: queue-db
+
+ingress:
+  enabled: false
+  className: nginx
+  host: queue.example.test

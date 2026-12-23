@@ -20,19 +20,21 @@
 ### I. Ноутбук и контейнеры · 10 ч
 
 - [x] [00. Первый запуск и остановка worker](course/01-local.md#00) · 2 ч
-- [ ] [01. Linux, сеть, Bash и Git на примере одного запроса](course/01-local.md#01) · 4 ч
-- [ ] [02. Docker, Compose и переносимые образы](course/01-local.md#02) · 4 ч
+- [x] [01. Linux, сеть, Bash и Git на примере одного запроса](course/01-local.md#01) · 4 ч
+- [x] [02. Docker, Compose и переносимые образы](course/01-local.md#02) · 4 ч
 
 ### II. Kubernetes вручную · 22 ч
 
-- [ ] [03. Кластер kind, API и контроллеры](course/02-kubernetes.md#03) · 5 ч
-- [ ] [04. Конфигурация, тома, PostgreSQL и миграция](course/02-kubernetes.md#04) · 5 ч
-- [ ] [05. Три Deployment, Service и DNS](course/02-kubernetes.md#05) · 6 ч
+- [x] [03. Кластер kind, API и контроллеры](course/02-kubernetes.md#03) · 5 ч
+- [x] [04. Конфигурация, тома, PostgreSQL и миграция](course/02-kubernetes.md#04) · 5 ч
+- [x] [05. Три Deployment, Service и DNS](course/02-kubernetes.md#05) · 6 ч
 - [ ] [06. Пробы, ресурсы, размещение и откат](course/02-kubernetes.md#06) · 6 ч
+
+По выбору ученика после теоретического разбора размещения начинаем раздел III с модуля 07. В модуле 06 остаются практика с двумя worker-нодами, PDB и зачёт; модуль остаётся открытым, вернёмся к нему позже.
 
 ### III. Helm и поставка образов · 17 ч
 
-- [ ] [07. Свой Helm chart из понятных YAML](course/03-delivery.md#07) · 6 ч
+- [x] [07. Свой Helm chart из понятных YAML](course/03-delivery.md#07) · 6 ч
 - [ ] [08. Релизы, тесты, откат и совместимость схемы](course/03-delivery.md#08) · 5 ч
 - [ ] [09. GitLab CI, реестр, проверка образов](course/03-delivery.md#09) · 6 ч
 

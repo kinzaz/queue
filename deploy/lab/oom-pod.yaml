@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: oom-demo
+  namespace: lab
+spec:
+  restartPolicy: Always
+  containers:
+    - name: writer
+      image: busybox:1.36
+      command: ["dd"]
+      args: ["if=/dev/zero", "of=/ram/blob", "bs=1M", "count=64"]
+      resources:
+        requests:
+          cpu: 10m
+          memory: 8Mi
+        limits:
+          cpu: 100m
+          memory: 24Mi
+      volumeMounts:
+        - name: ram
+          mountPath: /ram
+  volumes:
+    - name: ram
+      emptyDir:
+        medium: Memory
+        sizeLimit: 64Mi

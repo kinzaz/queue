@@ -93,7 +93,7 @@ function App() {
         <p id="help">Введите текст. Воркер переведёт его в верхний регистр.</p>
         <div className="controls">
           <div className="field">
-            <input id="text" placeholder="Например, привет Kubernetes" autoComplete="off"
+            <input id="text" placeholder="Например, привет Docker" autoComplete="off"
               aria-invalid={length > 160} aria-describedby="help count" value={text}
               onChange={event => setText(event.target.value)} readOnly={sending} />
             <small id="count">{length}/160</small>

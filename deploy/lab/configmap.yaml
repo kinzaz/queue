@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: queue-config
+  namespace: lab
+data:
+  WORKER_INTERVAL: "5s"

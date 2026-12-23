@@ -10,3 +10,11 @@
 | --- | --- | --- | --- |
 | 00, встреча 01 | 19.12.2026 | [Первый запуск и восстановление worker](00-01-local-queue.md) | Разница между пробой процесса и проверкой задачи |
 | 01, встреча 01 | 19.12.2026 | [Процессы внутри контейнера](01-01-linux-network.md) | UID процесса PostgreSQL |
+| 02, встреча 01 | 19.12.2026 | [Этапы сборки образов](02-01-docker-images.md) | Содержимое итоговых образов |
+| 03, встреча 01 | 20.12.2026 | [Архитектура Kubernetes](03-01-kind-architecture.md) | ReplicaSet и kubelet |
+| 04, встреча 01 | 20.12.2026 | [Настройки и хранение данных](04-01-config-storage.md) | ConfigMap и Secret |
+| 05, встреча 01 | 20.12.2026 | [Процессы и сеть приложения](05-01-deployments-services.md) | Deployment, Service и DNS |
+| 06, встреча 01 | 21.12.2026 | [Здоровье и обновление приложения](06-01-health-rollouts.md) | Liveness, readiness, startupProbe |
+| 06, встреча 02 | 22.12.2026 | [CrashLoopBackOff и откат](06-02-crashloop-rollouts.md) | RollingUpdate, пробы, откат и SIGTERM |
+| 06, встреча 03 (теория) | 22.12.2026 | [Размещение Pod и PDB](06-03-placement-pdb-theory.md) | nodeSelector, affinity, taints, topologySpread и PDB |
+| 07, встреча 01 | 22.12.2026 | [Версии Helm и основы chart](07-01-helm-basics.md) | Совместимость с Kubernetes, chart, release и revision |

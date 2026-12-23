@@ -1,0 +1,28 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: db-count
+  namespace: lab
+spec:
+  suspend: true
+  schedule: "* * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: count
+              image: postgres:17-alpine
+              command: ["psql"]
+              args: ["-h", "db", "-U", "queue", "-d", "queue", "-c", "SELECT count(*) FROM jobs;"]
+              env:
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: queue-db
+                      key: POSTGRES_PASSWORD

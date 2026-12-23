@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+  namespace: lab
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: queue
+      component: worker
+  template:
+    metadata:
+      labels:
+        app: queue
+        component: worker
+        instance: lab
+    spec:
+      containers:
+        - name: worker
+          image: queue-backend:kind-20261220-1
+          imagePullPolicy: IfNotPresent
+          args: ["worker"]
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  key: DATABASE_URL
+                  name: queue-db
+            - name: WORKER_INTERVAL
+              valueFrom:
+                configMapKeyRef:
+                  name: queue-config
+                  key: WORKER_INTERVAL
+          livenessProbe:
+            httpGet:
+              path: /livez
+              port: 8080
+            periodSeconds: 10
+            timeoutSeconds: 1
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 2
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi

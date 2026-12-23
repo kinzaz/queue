@@ -1,0 +1,4 @@
+worker:
+  replicas: 1
+ingress:
+  enabled: false
