@@ -18,3 +18,5 @@
 | 06, встреча 02 | 22.12.2026 | [CrashLoopBackOff и откат](06-02-crashloop-rollouts.md) | RollingUpdate, пробы, откат и SIGTERM |
 | 06, встреча 03 (теория) | 22.12.2026 | [Размещение Pod и PDB](06-03-placement-pdb-theory.md) | nodeSelector, affinity, taints, topologySpread и PDB |
 | 07, встреча 01 | 22.12.2026 | [Версии Helm и основы chart](07-01-helm-basics.md) | Совместимость с Kubernetes, chart, release и revision |
+| 08, встреча 01 | 24.12.2026 | [Проверка chart перед релизом](08-01-validation.md) | lint, template, kubeconform и server dry-run |
+| 09, встреча 01 | 27.12.2026 | [GitHub Actions и runner](09-01-github-foundations.md) | Репозиторий, runner и граница доступа CI |

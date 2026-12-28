@@ -2,7 +2,7 @@
 # Проверяем всю цепочку через один публичный путь web → api → БД → worker.
 set -euo pipefail
 
-base=${1:-http://127.0.0.1:8080}
+base=${1:-http://127.0.0.1:18086}
 url="${base%/}/api/jobs"
 for tool in curl jq; do
   command -v "$tool" >/dev/null || { echo "Для проверки нужен $tool" >&2; exit 1; }

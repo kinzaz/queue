@@ -1,0 +1,66 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ .Release.Name }}-smoke
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    "helm.sh/hook": test
+    "helm.sh/hook-delete-policy": before-hook-creation
+spec:
+  restartPolicy: Never
+  containers:
+    - name: smoke
+      image: node:22-alpine
+      imagePullPolicy: IfNotPresent
+      command: ["node", "-e"]
+      args:
+        - |
+          const url = "http://{{ include "queue.webName" . }}:80/api/jobs";
+          const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+          async function jobs(options = {}) {
+            const response = await fetch(url, {
+              ...options,
+              signal: AbortSignal.timeout(6000),
+            });
+            if (!response.ok) {
+              throw new Error(`HTTP ${response.status} from ${url}`);
+            }
+            return response.json();
+          }
+
+          async function main() {
+            const initial = await jobs();
+            if (!Array.isArray(initial.jobs)) {
+              throw new Error("GET /api/jobs did not return a jobs array");
+            }
+
+            const created = await jobs({
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ text: "привет, DevOps" }),
+            });
+            if (created.status !== "pending" || !Number.isInteger(created.id)) {
+              throw new Error("POST /api/jobs did not create a pending job");
+            }
+            console.log(`Создана задача #${created.id}, статус pending`);
+
+            for (let attempt = 0; attempt < 30; attempt++) {
+              await pause(1000);
+              const { jobs: current } = await jobs();
+              const job = current.find(item => item.id === created.id);
+              if (job?.status === "done") {
+                if (job.result !== "ПРИВЕТ, DEVOPS" || !job.processed_at) {
+                  throw new Error(`Задача #${created.id} обработана неверно`);
+                }
+                console.log(`OK — задача #${created.id} выполнена, результат ${job.result}`);
+                return;
+              }
+            }
+            throw new Error(`Задача #${created.id} не обработана за 30 секунд`);
+          }
+
+          main().catch(error => {
+            console.error(error);
+            process.exitCode = 1;
+          });

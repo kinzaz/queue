@@ -10,7 +10,7 @@ api:
       memory: 128Mi
 worker:
   replicas: 2
-  image: queue-backend:kind-20261220-1
+  image: queue-backend:kind-20261222-1
   interval: "5s"
   resources:
     requests:
