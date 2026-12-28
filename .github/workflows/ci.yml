@@ -193,3 +193,23 @@ jobs:
             sleep 1
           done
           test "$web_ready" = true
+      - name: Scan backend image
+        uses: aquasecurity/trivy-action@v0.33.1
+        with:
+          version: v0.77.0
+          scan-type: image
+          image-ref: queue-backend:ci
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          format: table
+          exit-code: '0'
+      - name: Scan web image
+        uses: aquasecurity/trivy-action@v0.33.1
+        with:
+          version: v0.77.0
+          scan-type: image
+          image-ref: queue-web:ci
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          format: table
+          exit-code: '0'
