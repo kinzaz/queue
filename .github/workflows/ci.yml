@@ -101,3 +101,36 @@ jobs:
           worker_pid=$!
           trap 'cat "$RUNNER_TEMP/api.log" "$RUNNER_TEMP/worker.log"; kill "$api_pid" "$worker_pid" 2>/dev/null || true' EXIT
           bash ../scripts/smoke.sh http://127.0.0.1:18087
+
+  images:
+    needs: [backend, web, chart, integration]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - name: Build backend for amd64 and arm64
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          platforms: linux/amd64,linux/arm64
+          outputs: type=oci,dest=${{ runner.temp }}/backend.oci.tar
+          provenance: false
+      - name: Build web for amd64 and arm64
+        uses: docker/build-push-action@v6
+        with:
+          context: ./web
+          platforms: linux/amd64,linux/arm64
+          outputs: type=oci,dest=${{ runner.temp }}/web.oci.tar
+          provenance: false
+      - name: Check OCI indexes
+        run: |
+          for archive in "$RUNNER_TEMP/backend.oci.tar" "$RUNNER_TEMP/web.oci.tar"; do
+            echo "$archive"
+            tar -xOf "$archive" index.json | jq -r '.manifests[] | select(.platform.os == "linux") | "\(.platform.os)/\(.platform.architecture)"'
+            tar -xOf "$archive" index.json | jq -e '
+              any(.manifests[]; .platform.os == "linux" and .platform.architecture == "amd64") and
+              any(.manifests[]; .platform.os == "linux" and .platform.architecture == "arm64")
+            '
+          done
