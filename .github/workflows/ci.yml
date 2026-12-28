@@ -126,14 +126,8 @@ jobs:
           provenance: false
       - name: Check OCI indexes
         run: |
-          for archive in "$RUNNER_TEMP/backend.oci.tar" "$RUNNER_TEMP/web.oci.tar"; do
-            echo "$archive"
-            tar -xOf "$archive" index.json | jq -r '.manifests[] | select(.platform.os == "linux") | "\(.platform.os)/\(.platform.architecture)"'
-            tar -xOf "$archive" index.json | jq -e '
-              any(.manifests[]; .platform.os == "linux" and .platform.architecture == "amd64") and
-              any(.manifests[]; .platform.os == "linux" and .platform.architecture == "arm64")
-            '
-          done
+          python3 scripts/check_oci_platforms.py \
+            "$RUNNER_TEMP/backend.oci.tar" "$RUNNER_TEMP/web.oci.tar"
       - name: Load backend for Linux runner
         uses: docker/build-push-action@v6
         with:
