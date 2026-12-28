@@ -148,7 +148,19 @@ jobs:
         run: |
           docker image inspect --format '{{.Os}}/{{.Architecture}}' queue-backend:ci queue-web:ci
           docker network create ci-network
-          trap 'docker rm -f ci-web ci-api >/dev/null 2>&1 || true; docker network rm ci-network >/dev/null 2>&1 || true' EXIT
+          cleanup() {
+            status=$?
+            if [ "$status" -ne 0 ]; then
+              docker ps -a || true
+              docker logs ci-api || true
+              docker logs ci-web || true
+            fi
+            docker rm -f ci-web ci-api >/dev/null 2>&1 || true
+            docker network rm ci-network >/dev/null 2>&1 || true
+            trap - EXIT
+            exit "$status"
+          }
+          trap cleanup EXIT
           docker run -d --name ci-api --network ci-network --network-alias api \
             -e DATABASE_URL=postgres://queue:demo@db.invalid/queue \
             -p 127.0.0.1:18087:8080 queue-backend:ci
@@ -156,5 +168,12 @@ jobs:
             -p 127.0.0.1:18088:8080 queue-web:ci
           curl --retry 15 --retry-connrefused --retry-delay 1 -fsS \
             http://127.0.0.1:18087/livez | jq -e '.status == "alive"'
-          curl --retry 15 --retry-connrefused --retry-delay 1 -fsS \
-            http://127.0.0.1:18088/ | grep -q '<title>Очередь задач</title>'
+          web_ready=false
+          for attempt in {1..15}; do
+            if curl -fsS --max-time 2 http://127.0.0.1:18088/ | grep -q '<title>Очередь задач</title>'; then
+              web_ready=true
+              break
+            fi
+            sleep 1
+          done
+          test "$web_ready" = true
