@@ -59,3 +59,45 @@ jobs:
         run: |
           helm template local deploy/charts/queue --namespace lab -f deploy/charts/queue/values-local.yaml
           helm template stage deploy/charts/queue --namespace lab-stage -f deploy/charts/queue/values-stage.yaml
+
+  integration:
+    needs: backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: queue
+          POSTGRES_USER: queue
+          POSTGRES_PASSWORD: ci-demo
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U queue -d queue"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://queue:ci-demo@127.0.0.1:5432/queue?sslmode=disable
+      HTTP_ADDR: 127.0.0.1:18087
+      WORKER_INTERVAL: 1s
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: backend/go.mod
+          cache: false
+      - name: Migrate and smoke test API, database and worker
+        run: |
+          go build -o "$RUNNER_TEMP/queue" ./cmd/queue
+          "$RUNNER_TEMP/queue" migrate
+          "$RUNNER_TEMP/queue" api > "$RUNNER_TEMP/api.log" 2>&1 &
+          api_pid=$!
+          HTTP_ADDR=127.0.0.1:18088 "$RUNNER_TEMP/queue" worker > "$RUNNER_TEMP/worker.log" 2>&1 &
+          worker_pid=$!
+          trap 'cat "$RUNNER_TEMP/api.log" "$RUNNER_TEMP/worker.log"; kill "$api_pid" "$worker_pid" 2>/dev/null || true' EXIT
+          bash ../scripts/smoke.sh http://127.0.0.1:18087
