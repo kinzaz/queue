@@ -134,3 +134,33 @@ jobs:
               any(.manifests[]; .platform.os == "linux" and .platform.architecture == "arm64")
             '
           done
+      - name: Load backend for Linux runner
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          platforms: linux/amd64
+          load: true
+          tags: queue-backend:ci
+          provenance: false
+      - name: Load web for Linux runner
+        uses: docker/build-push-action@v6
+        with:
+          context: ./web
+          platforms: linux/amd64
+          load: true
+          tags: queue-web:ci
+          provenance: false
+      - name: Run images on Linux
+        run: |
+          docker image inspect --format '{{.Os}}/{{.Architecture}}' queue-backend:ci queue-web:ci
+          docker network create ci-network
+          trap 'docker rm -f ci-web ci-api >/dev/null 2>&1 || true; docker network rm ci-network >/dev/null 2>&1 || true' EXIT
+          docker run -d --name ci-api --network ci-network --network-alias api \
+            -e DATABASE_URL=postgres://queue:demo@db.invalid/queue \
+            -p 127.0.0.1:18087:8080 queue-backend:ci
+          docker run -d --name ci-web --network ci-network \
+            -p 127.0.0.1:18088:8080 queue-web:ci
+          curl --retry 15 --retry-connrefused --retry-delay 1 -fsS \
+            http://127.0.0.1:18087/livez | jq -e '.status == "alive"'
+          curl --retry 15 --retry-connrefused --retry-delay 1 -fsS \
+            http://127.0.0.1:18088/ | grep -q '<title>Очередь задач</title>'
