@@ -1,0 +1,19 @@
+name: Runner check
+
+on:
+  push:
+    branches:
+      - ci-runner-check
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-runner:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Show runner platform
+        run: |
+          uname -s
+          uname -m
