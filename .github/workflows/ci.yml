@@ -42,3 +42,20 @@ jobs:
         run: npm ci
       - name: Build
         run: npm run build
+
+  chart:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4.3.0
+        with:
+          version: v3.22.2
+      - name: Lint local and stage
+        run: |
+          helm lint deploy/charts/queue -f deploy/charts/queue/values-local.yaml
+          helm lint deploy/charts/queue -f deploy/charts/queue/values-stage.yaml
+      - name: Render local and stage
+        run: |
+          helm template local deploy/charts/queue --namespace lab -f deploy/charts/queue/values-local.yaml
+          helm template stage deploy/charts/queue --namespace lab-stage -f deploy/charts/queue/values-stage.yaml
