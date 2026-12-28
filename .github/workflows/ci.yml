@@ -213,3 +213,28 @@ jobs:
           severity: HIGH,CRITICAL
           format: table
           exit-code: '0'
+      - name: Create backend SBOM
+        uses: aquasecurity/trivy-action@v0.33.1
+        with:
+          version: v0.77.0
+          scan-type: image
+          image-ref: queue-backend:ci
+          format: cyclonedx
+          output: ${{ runner.temp }}/backend.cdx.json
+      - name: Create web SBOM
+        uses: aquasecurity/trivy-action@v0.33.1
+        with:
+          version: v0.77.0
+          scan-type: image
+          image-ref: queue-web:ci
+          format: cyclonedx
+          output: ${{ runner.temp }}/web.cdx.json
+      - name: Save image SBOMs
+        uses: actions/upload-artifact@v4
+        with:
+          name: image-sboms
+          path: |
+            ${{ runner.temp }}/backend.cdx.json
+            ${{ runner.temp }}/web.cdx.json
+          if-no-files-found: error
+          retention-days: 7
