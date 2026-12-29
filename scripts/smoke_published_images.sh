@@ -17,7 +17,9 @@ cleanup() {
   if [ "$status" -ne 0 ]; then
     docker ps -a || true
     for container in published-db published-api published-worker published-web; do
-      docker logs "$container" || true
+      if docker container inspect "$container" >/dev/null 2>&1; then
+        docker logs "$container" || true
+      fi
     done
   fi
   docker rm -f published-web published-worker published-api published-db >/dev/null 2>&1 || true
@@ -31,12 +33,12 @@ docker run -d --name published-db --network "$network" \
   -e POSTGRES_DB=queue -e POSTGRES_USER=queue -e POSTGRES_PASSWORD=ci-demo \
   postgres:17-alpine
 for attempt in {1..30}; do
-  if docker exec published-db pg_isready -U queue -d queue >/dev/null 2>&1; then
+  if docker exec published-db pg_isready -h 127.0.0.1 -U queue -d queue >/dev/null 2>&1; then
     break
   fi
   sleep 1
 done
-docker exec published-db pg_isready -U queue -d queue
+docker exec published-db pg_isready -h 127.0.0.1 -U queue -d queue
 
 database_url='postgres://queue:ci-demo@published-db:5432/queue?sslmode=disable'
 docker run --rm --network "$network" -e DATABASE_URL="$database_url" \
