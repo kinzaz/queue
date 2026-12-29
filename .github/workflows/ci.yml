@@ -4,6 +4,9 @@ on:
   pull_request:
     branches:
       - master
+  push:
+    branches:
+      - master
 
 permissions:
   contents: read
@@ -144,6 +147,12 @@ jobs:
         run: |
           python3 scripts/check_oci_platforms.py \
             "$RUNNER_TEMP/backend.oci.tar" "$RUNNER_TEMP/web.oci.tar"
+      - name: Check OCI archives for registry copy
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y skopeo
+          skopeo inspect --raw "oci-archive:$RUNNER_TEMP/backend.oci.tar" > /dev/null
+          skopeo inspect --raw "oci-archive:$RUNNER_TEMP/web.oci.tar" > /dev/null
       - name: Load backend for Linux runner
         uses: docker/build-push-action@v6
         with:
@@ -238,3 +247,46 @@ jobs:
             ${{ runner.temp }}/web.cdx.json
           if-no-files-found: error
           retention-days: 7
+      - name: Save checked OCI archives for publication
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-oci
+          path: |
+            ${{ runner.temp }}/backend.oci.tar
+            ${{ runner.temp }}/web.oci.tar
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    needs: [images, scan-dependencies]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: registry-publish
+    permissions:
+      contents: read
+    steps:
+      - name: Download checked OCI archives
+        uses: actions/download-artifact@v4
+        with:
+          name: release-oci
+          path: ${{ runner.temp }}
+      - name: Log in to Selectel Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: cr.selcloud.ru
+          username: ${{ secrets.SELECTEL_REGISTRY_USERNAME }}
+          password: ${{ secrets.SELECTEL_REGISTRY_PASSWORD }}
+      - name: Publish both architectures with commit SHA tags
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y skopeo
+          test -s "$RUNNER_TEMP/backend.oci.tar"
+          test -s "$RUNNER_TEMP/web.oci.tar"
+          skopeo copy --all \
+            "oci-archive:$RUNNER_TEMP/backend.oci.tar" \
+            "docker://cr.selcloud.ru/queue-lab/queue-backend:$GITHUB_SHA"
+          skopeo copy --all \
+            "oci-archive:$RUNNER_TEMP/web.oci.tar" \
+            "docker://cr.selcloud.ru/queue-lab/queue-web:$GITHUB_SHA"
