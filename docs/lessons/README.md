@@ -20,3 +20,7 @@
 | 07, встреча 01 | 22.12.2026 | [Версии Helm и основы chart](07-01-helm-basics.md) | Совместимость с Kubernetes, chart, release и revision |
 | 08, встреча 01 | 24.12.2026 | [Проверка chart перед релизом](08-01-validation.md) | lint, template, kubeconform и server dry-run |
 | 09, встреча 01 | 27.12.2026 | [GitHub Actions и runner](09-01-github-foundations.md) | Репозиторий, runner и граница доступа CI |
+| 09, встреча 02 | 28.12.2026 | [Проверки pull request](09-02-pr-ci.md) | Локальные проверки перед CI |
+| 09, встреча 03 | 28.12.2026 | [Сборка образов на GitHub runner](09-03-buildx-images.md) | Buildx и платформы OCI-образов |
+| 09, встреча 04 | 28.12.2026 | [Trivy и SBOM](09-04-trivy-sbom.md) | Скан зависимостей и образов |
+| 09, встреча 05 | 28.12.2026 | [Приватный реестр образов](09-05-private-registry.md) | Адрес реестра и раздельные права push/pull |
