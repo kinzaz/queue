@@ -267,6 +267,8 @@ jobs:
     permissions:
       contents: read
     steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
       - name: Download checked OCI archives
         uses: actions/download-artifact@v4
         with:
@@ -290,3 +292,39 @@ jobs:
           skopeo copy --all \
             "oci-archive:$RUNNER_TEMP/web.oci.tar" \
             "docker://cr.selcloud.ru/queue-lab/queue-web:$GITHUB_SHA"
+      - name: Record published image digests
+        run: |
+          read_digest() {
+            image=$1
+            for attempt in {1..18}; do
+              if descriptor=$(docker buildx imagetools inspect \
+                --format '{{json .Manifest}}' "$image:$GITHUB_SHA"); then
+                printf '%s\n' "$descriptor" | jq -er \
+                  '.digest | select(test("^sha256:[0-9a-f]{64}$"))'
+                return
+              fi
+              echo "Manifest for $image is not readable yet (attempt $attempt/18)" >&2
+              sleep 5
+            done
+            return 1
+          }
+          backend=cr.selcloud.ru/queue-lab/queue-backend
+          web=cr.selcloud.ru/queue-lab/queue-web
+          backend_digest=$(read_digest "$backend")
+          web_digest=$(read_digest "$web")
+          jq -n \
+            --arg commit "$GITHUB_SHA" \
+            --arg backend "$backend@$backend_digest" \
+            --arg web "$web@$web_digest" \
+            '{commit: $commit, backend: $backend, web: $web}' \
+            > "$RUNNER_TEMP/image-digests.json"
+          jq . "$RUNNER_TEMP/image-digests.json"
+      - name: Save published image digests
+        uses: actions/upload-artifact@v4
+        with:
+          name: image-digests
+          path: ${{ runner.temp }}/image-digests.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Smoke test published images by digest
+        run: bash scripts/smoke_published_images.sh "$RUNNER_TEMP/image-digests.json"
